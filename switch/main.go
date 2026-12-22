@@ -34,4 +34,18 @@ func main() {
 	default:
 		fmt.Println("Other season")
 	}
+
+	temperature := 22
+	switch {
+	case temperature < 0:
+		fmt.Println("Freezing")
+	case temperature >= 0 && temperature < 10:
+		fmt.Println("Cold")
+	case temperature >= 10 && temperature < 23:
+		fmt.Println("Cool")
+	case temperature >= 23 && temperature < 30:
+		fmt.Println("Warm")
+	default:
+		fmt.Println("Hot")
+	}
 }

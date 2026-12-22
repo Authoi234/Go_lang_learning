@@ -21,4 +21,7 @@ func main() {
 	fmt.Printf("Type of height is: %T\n", height)
 	fmt.Printf("Type of age is: %T\n", age)
 
+	var num int8
+	num = 20
+	fmt.Println(num)
 }

@@ -2,7 +2,7 @@ package main
 
 import (
     "fmt"
-    "myLearning/myutil"
+    "MyLearning/myutil"
 )
 
 func main() {

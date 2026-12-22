@@ -6,6 +6,7 @@ func main(){
 	fmt.Println("We are learning arrays")
 
 	var names [5]string
+	// ["","","","",""]
 
 	// 0 1 2 3 4
 	names[0] = "Abul"
