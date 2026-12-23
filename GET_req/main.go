@@ -1,11 +1,19 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
-	"io/ioutil"
+	// "io/ioutil"
 	"net/http"
 	"os"
 )
+
+type Todo struct {
+	UserID    int    `json:"userId"`
+	Id        int    `json:"id"`
+	Title     string `json:"title"`
+	Completed bool   `json:"Completed"`
+}
 
 func print(items ...any) {
 	for _, item := range items {
@@ -14,24 +22,30 @@ func print(items ...any) {
 	fmt.Printf("\n")
 }
 
-func makeError(err any, text string) {
+func generateError(err any, text string) {
 	if err != nil {
-		print(text, err,)
+		print(text, err)
 		os.Exit(1)
 	}
 }
 
 func main() {
 	res, err := http.Get("https://jsonplaceholder.typicode.com/todos/1")
-	makeError(err, ">>%Error getting @GET response% : ")
+	generateError(err, ">>%Error getting @GET response% : ")
 	defer res.Body.Close()
 
 	if res.StatusCode != http.StatusOK {
-		makeError(res.Status, ">>%Error getting Response%: ")
+		generateError(res.Status, ">>%Error getting Response%: ")
 	}
 
-	data, err := ioutil.ReadAll(res.Body)
-	makeError(err, ">>%Error Reading response% : ")
+	// data, err := ioutil.ReadAll(res.Body)
+	// generateError(err, ">>%Error Reading response% : ")
 
-	print(string(data))
+	// print(string(data))
+
+	var todo Todo
+	json.NewDecoder(res.Body).Decode(&todo)
+	generateError(err, ">>%Error Decoding% :")
+
+	print(todo)
 }
