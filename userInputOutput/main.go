@@ -23,11 +23,18 @@ func main() {
 	// fmt.Println("Hello sir,", name)
 	
 	fmt.Println("Hey, Whats your name and age?")
+
 	input, _ := reader.ReadString('\n')
 	fields := strings.Fields(input)
 	name := strings.Join(fields[:len(fields)-1], " ")
 	age, _ := strconv.Atoi(fields[len(fields)-1])
+
 	fmt.Println(fields)
-	fmt.Printf("Your name is %s and age is %d\n", name,age)
+
+	message := fmt.Sprintf("Hello %s, you are %d years old!\n", name,age)
+
+	file, _ := os.Create("output.txt")
+	
+	fmt.Fprint(file, message)
 
 }

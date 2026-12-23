@@ -28,5 +28,7 @@ func main() {
 	fmt.Println("length", len(other_numbers))
 	fmt.Println("capacity", cap(other_numbers))
 
-
+	slice := []int{1,2,3,4,5}
+	newSlice := append(slice[:2], slice[3:]...)
+	fmt.Println(newSlice)
 }
