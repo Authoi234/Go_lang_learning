@@ -1,11 +1,13 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"io/ioutil"
-	"strings"
 	"net/http"
+	"strings"
+
 	// "net/url"
 	"os"
 )
@@ -66,7 +68,7 @@ func performPostRequest() {
 	jsonReader := strings.NewReader(jsonString)
 	targetURL := "https://jsonplaceholder.typicode.com/todos"
 
-	res, err := http.Post(targetURL, "Application: json", jsonReader)
+	res, err := http.Post(targetURL, "content-type: application/json", jsonReader)
 	generateError(err, "Error while sending @POST request : ")
 
 	defer res.Body.Close()
@@ -79,7 +81,66 @@ func performPostRequest() {
 	print(result["id"])
 }
 
+func performPutRequest() {
+	todo := Todo{
+		UserID:    2345,
+		Title:     "Complete ostad",
+		Completed: true,
+	}
+
+	jsonData, err := json.Marshal(todo)
+	generateError(err, "Error parsing to json")
+	Reader := strings.NewReader(string(jsonData))
+
+	req, err := http.NewRequest("PUT", "https://jsonplaceholder.typicode.com/todos/1", Reader)
+	generateError(err, "Error creating request")
+	req.Header.Set("content-type", "Application/json")
+
+	client := http.Client{}
+	res, err := client.Do(req)
+	generateError(err, "Error sending request")
+
+	defer res.Body.Close()
+	print(res.Status)
+	data, _ := ioutil.ReadAll(res.Body)
+	var responsedResult map[string]any
+	json.Unmarshal(data, &responsedResult)
+	print(responsedResult)
+}
+
+func performDeleteRequest() {
+	req, err := http.NewRequest("DELETE", "https://jsonplaceholder.typicode.com/todos/1", nil)
+	generateError(err, "Error making @DELETE request : ")
+
+	client := http.Client{}
+	res, err := client.Do(req)
+	generateError(err, "Error sending @DELETE req : ")
+	defer res.Body.Close()
+	print(res.Status)
+}
+
+func performPatchRequest() {
+	payload := map[string]any{
+		"completed": true,
+	}
+
+	jsonData, err := json.Marshal(payload)
+	generateError(err, "Error parsing payload to json : ")
+
+	req, err := http.NewRequest("PATCH", "https://jsonplaceholder.typicode.com/todos/1", bytes.NewBuffer(jsonData))
+	generateError(err, "Error making @Patch request : ")
+
+	client := http.Client{}
+	res, err := client.Do(req)
+	generateError(err, "Error sending @Patch req : ")
+	defer res.Body.Close()
+	print(res.Status)
+}
+
 func main() {
 	// performGetReq()
-	performPostRequest()
+	// performPostRequest()
+	// performPutRequest()
+	// performDeleteRequest()
+	performPatchRequest()
 }
