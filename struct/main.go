@@ -13,6 +13,8 @@ type Contact struct {
 	Phone string
 }
 
+// Use capital starting in properties of structs if you want to export them
+
 type Address struct {
 	House int
 	Area string
