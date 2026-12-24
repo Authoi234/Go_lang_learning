@@ -9,6 +9,7 @@ import (
 )
 
 func displayCommands() {
+	fmt.Println("Commands")
 	fmt.Println("1. Add a Task")
 	fmt.Println("2. List Tasks")
 	fmt.Println("3. Mark a Task as Completed")
@@ -16,79 +17,114 @@ func displayCommands() {
 	fmt.Println("5. Exit")
 }
 
+func getChoice(reader *bufio.Reader) (int, error) {
+	input, err := reader.ReadString('\n')
+	if err != nil {
+		fmt.Println("Error getting choice")
+	}
+	input = strings.TrimSpace(input)
+	return strconv.Atoi(input)
+}
+
+func getTaskName(reader *bufio.Reader) string {
+	task, err := reader.ReadString('\n')
+	if err != nil {
+		fmt.Println("Error getting task name")
+	}
+	return strings.TrimSpace(task)
+}
+
+func markTaskCompleted(tasks []string, taskID int) ([]string, bool) {
+	if taskID > 0 && taskID <= len(tasks) {
+		tasks[taskID-1] = "[+] " + tasks[taskID-1]
+		fmt.Println("Task marked as completed.")
+		return tasks, true
+	} else {
+		fmt.Println("Invalid Input.")
+		return tasks, false
+	}
+}
+
+func deleteTask(tasks []string, taskID int) ([]string, bool) {
+	if taskID > 0 && taskID <= len(tasks) {
+		tasks = append(tasks[:taskID-1], tasks[taskID:]...)
+		fmt.Println("Task Deleted")
+		return tasks, true
+	} else {
+		fmt.Println("Invalid Input.")
+		return tasks, false
+	}
+}
+
+func showTasks(tasks []string) {
+	if len(tasks) == 0 {
+		fmt.Println("No task Available")
+	} else {
+		fmt.Println("Your tasks: ")
+		for index, task := range tasks {
+			fmt.Printf("%d. %s\n", index+1, task)
+		}
+	}
+}
+
 func main() {
 	var tasks []string
 	reader := bufio.NewReader(os.Stdin)
 
 	fmt.Println("CLI based To-Do App")
-	displayCommands()
 
 	for {
-
+		displayCommands()
 		fmt.Println("Enter your choice : ")
-		input, _ := reader.ReadString('\n')
-		input = strings.TrimSpace(input)
-		choice, err := strconv.Atoi(input)
+
+		choice, err := getChoice(reader)
 		if err != nil {
-			fmt.Println("Invalid Input.")
+			fmt.Println("Error getting choice")
 		}
 
 		switch choice {
 		case 1:
-			// Add Task
 			fmt.Println("Please enter the task: ")
-			task, _ := reader.ReadString('\n')
-			task = strings.TrimSpace(task)
-			tasks = append(tasks, task)
+			tasks = append(tasks, getTaskName(reader))
 			fmt.Println("Task Added")
+
 		case 2:
-			// Show task List
-			if len(tasks) == 0 {
-				fmt.Println("No task Available")
-			} else {
-				fmt.Println("Your tasks: ")
-				for index, task := range tasks {
-					fmt.Printf("%d. %s\n", index+1, task)
-				}
-			}
+			showTasks(tasks)
+
 		case 3:
-			// Mark task as completed
 			if len(tasks) == 0 {
 				fmt.Println("No task Available")
 			} else {
 				fmt.Println("Enter task number to complete")
-				taskIDString, _ := reader.ReadString('\n')
-				taskIDString = strings.TrimSpace(taskIDString)
-				taskID, err := strconv.Atoi(taskIDString)
-				if err == nil && taskID > 0 && taskID <= len(tasks) {
-					tasks[taskID-1] = "[+]" + tasks[taskID-1]
-					fmt.Println("Task marked as completed.")
-				} else {
-					fmt.Println("Invalid Input.")
+
+				taskID, err := getChoice(reader)
+				if err != nil {
+					fmt.Println("Error getting task id")
 				}
+
+				tasks, _ = markTaskCompleted(tasks, taskID)
 			}
+
 		case 4:
-			// delete task
 			if len(tasks) == 0 {
 				fmt.Println("No task Available")
 			} else {
 				fmt.Println("Enter task number to delete")
-				taskIDString, _ := reader.ReadString('\n')
-				taskIDString = strings.TrimSpace(taskIDString)
-				taskID, err := strconv.Atoi(taskIDString)
-				if err == nil && taskID > 0 && taskID <= len(tasks) {
-					tasks = append(tasks[:taskID-1], tasks[taskID:]...)
-					fmt.Println("Task Deleted")
-				} else {
-					fmt.Println("Invalid Input.")
+
+				taskID, err := getChoice(reader)
+				if err != nil {
+					fmt.Println("Error getting task id")
 				}
+
+				tasks, _ = deleteTask(tasks, taskID)
 			}
+
 		case 5:
 			fmt.Println("Exiting. Goodbye")
 			os.Exit(1)
+
 		default:
 			fmt.Println("Invalid choice. Try Again.")
-
 		}
 	}
 

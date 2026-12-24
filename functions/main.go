@@ -22,4 +22,6 @@ func main() {
 	ans2 := multiply(3, 4)
 	fmt.Println("Addition is:", ans)
 	fmt.Println("Multiplication is:", ans2) 
+	// anonymous function
+	func (dish string) {fmt.Println("Finished cooking ", dish)}("Beef")
 }
